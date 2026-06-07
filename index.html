@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gia Phả Dòng Họ Vũ (Gốc Mạc)</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
 :root{
   --ink:#1a1208;--sepia:#7a5c38;--gold:#c9972a;--gold-light:#e8c96a;
@@ -406,7 +408,7 @@ select.fi{cursor:pointer}
 // ================================================================
 //  DATA
 // ================================================================
-const SK='giapha_vu_v1';
+const SK='giapha_vu_gocmac_v1';
 const DF_INFO={
   name:'Họ Vũ (Gốc Mạc)',
   sub:'Bảy Đời Nối Tiếp · Từ Năm 1800',
@@ -416,54 +418,89 @@ const DF_INFO={
   mottoSub:'Gia huấn dòng họ Vũ',
 };
 const DM=[
-  {code:'N001',name:'Nguyễn Văn Thành',born:1870,died:1942,gen:1,chi:'',parentCode:'',job:'Nho sĩ, thầy dạy học',home:'Nghệ An',spouse:'Lê Thị Hoa (1875–1950)',children:'Nguyễn Văn Bình, Nguyễn Văn Cường, Nguyễn Văn Đạo, Nguyễn Văn Hiền',note:'Thủy tổ chi họ. Lập gia phả năm 1920. Am hiểu chữ Hán.',burial:'Đồi Thông, Lộc Thọ, Nghệ An',gender:'m'},
-  {code:'N002',name:'Nguyễn Văn Bình',born:1895,died:1968,gen:2,chi:'I',parentCode:'N001',job:'Thầy giáo, cán bộ kháng chiến',home:'Hà Nội',spouse:'Trần Thị Mai (1898–1972)',children:'Nguyễn Văn Dũng, Nguyễn Thị Liên',note:'Con trưởng. Kháng chiến 1945. Trưởng Chi I.',burial:'Nghĩa trang Văn Điển',gender:'m'},
-  {code:'N003',name:'Nguyễn Văn Cường',born:1898,died:1975,gen:2,chi:'II',parentCode:'N001',job:'Thương nhân',home:'Nghệ An → Hà Nội',spouse:'Phạm Thị Ngọc (1902–1980)',children:'Nguyễn Văn Phong, Nguyễn Thị Yến',note:'Con thứ hai. Trưởng Chi II.',burial:'Nghệ An',gender:'m'},
-  {code:'N004',name:'Nguyễn Văn Đạo',born:1902,died:1980,gen:2,chi:'III',parentCode:'N001',job:'Nông dân, cán bộ địa phương',home:'Huế',spouse:'Hoàng Thị Bích (1905–1988)',children:'Nguyễn Văn Lương, Nguyễn Văn Sơn',note:'Con thứ ba. Trưởng Chi III.',burial:'Huế',gender:'m'},
-  {code:'N005',name:'Nguyễn Văn Hiền',born:1907,died:1985,gen:2,chi:'IV',parentCode:'N001',job:'Quân nhân',home:'TP. HCM',spouse:'Vũ Thị Thơm (1910–1992)',children:'Nguyễn Văn Khải',note:'Con út. Trưởng Chi IV.',burial:'TP. Hồ Chí Minh',gender:'m'},
-  {code:'N006',name:'Nguyễn Văn Dũng',born:1922,died:1990,gen:3,chi:'I',parentCode:'N002',job:'Kỹ sư xây dựng',home:'Hà Nội',spouse:'Ngô Thị Thanh (1925–2005)',children:'Nguyễn Văn Hùng, Nguyễn Thị Hoa',note:'Tốt nghiệp Bách Khoa Hà Nội.',burial:'Hà Nội',gender:'m'},
-  {code:'N007',name:'Nguyễn Văn Phong',born:1925,died:2001,gen:3,chi:'II',parentCode:'N003',job:'Bác sĩ',home:'Hà Nội',spouse:'Đinh Thị Hằng (1928–2015)',children:'Nguyễn Văn Tâm, Nguyễn Thị Xuân',note:'BV Bạch Mai. Huân chương Lao động hạng Nhì.',burial:'Hà Nội',gender:'m'},
-  {code:'N008',name:'Nguyễn Văn Lương',born:1930,died:2010,gen:3,chi:'III',parentCode:'N004',job:'Nhà giáo ưu tú',home:'Huế',spouse:'Trương Thị Hương (1933–2018)',children:'Nguyễn Văn Quân, Nguyễn Thị Linh',note:'THPT Gia Hội, Huế 35 năm.',burial:'Huế',gender:'m'},
-  {code:'N009',name:'Nguyễn Văn Khải',born:1938,died:null,gen:3,chi:'IV',parentCode:'N005',job:'Doanh nhân, hưu trí',home:'TP. HCM',spouse:'Lê Thị Phúc (1942– )',children:'Nguyễn Văn Toàn, Nguyễn Thị Vân',note:'Thành lập công ty vật liệu xây dựng 1992.',burial:'',gender:'m'},
-  {code:'N010',name:'Nguyễn Văn Hùng',born:1948,died:null,gen:4,chi:'I',parentCode:'N006',job:'Giảng viên đại học',home:'Hà Nội',spouse:'Hoàng Thị Bình (1952– )',children:'Nguyễn Văn Minh, Nguyễn Thị Lan',note:'PGS.TS ĐH Quốc gia Hà Nội.',burial:'',gender:'m'},
-  {code:'N011',name:'Nguyễn Văn Tâm',born:1950,died:null,gen:4,chi:'II',parentCode:'N007',job:'Kỹ sư điện tử',home:'Hà Nội',spouse:'Lưu Thị Hiền (1953– )',children:'Nguyễn Văn Đức, Nguyễn Thị Nga',note:'Kỹ sư Viettel.',burial:'',gender:'m'},
-  {code:'N012',name:'Nguyễn Văn Quân',born:1958,died:null,gen:4,chi:'III',parentCode:'N008',job:'Kiến trúc sư',home:'Đà Nẵng',spouse:'Phan Thị Thanh (1962– )',children:'Nguyễn Văn Thắng, Nguyễn Thị Hạnh',note:'Nhiều công trình ở miền Trung.',burial:'',gender:'m'},
-  {code:'N013',name:'Nguyễn Văn Toàn',born:1965,died:null,gen:4,chi:'IV',parentCode:'N009',job:'Doanh nhân, giám đốc',home:'TP. HCM',spouse:'Nguyễn Thị Bông (1968– )',children:'Nguyễn Văn Khánh, Nguyễn Thị Phương',note:'Phát triển công ty, mở rộng bất động sản.',burial:'',gender:'m'},
-  {code:'N014',name:'Nguyễn Văn Minh',born:1975,died:null,gen:5,chi:'I',parentCode:'N010',job:'Nhà báo',home:'Hà Nội',spouse:'Trần Thị Thu (1977– )',children:'Nguyễn Văn An',note:'Biên tập viên VTV.',burial:'',gender:'m'},
-  {code:'N015',name:'Nguyễn Văn Đức',born:1978,died:null,gen:5,chi:'II',parentCode:'N011',job:'Kỹ sư phần mềm',home:'Hà Nội',spouse:'Lê Thị Nhung (1980– )',children:'Nguyễn Văn Khoa, Nguyễn Thị Thu',note:'Senior engineer. Singapore 5 năm.',burial:'',gender:'m'},
-  {code:'N016',name:'Nguyễn Văn Thắng',born:1985,died:null,gen:5,chi:'III',parentCode:'N012',job:'Bác sĩ nhi khoa',home:'Đà Nẵng',spouse:'Dương Thị Hoa (1987– )',children:'Nguyễn Văn Long, Nguyễn Thị Diễm',note:'BV Phụ Sản Nhi Đà Nẵng.',burial:'',gender:'m'},
-  {code:'N017',name:'Nguyễn Văn Khánh',born:1992,died:null,gen:5,chi:'IV',parentCode:'N013',job:'Kiến trúc sư, doanh nhân',home:'TP. HCM',spouse:'Phùng Thị Mỹ Dung (1994– )',children:'Nguyễn Gia Bảo',note:'Startup thiết kế nội thất 2022.',burial:'',gender:'m'},
-  {code:'N018',name:'Nguyễn Thị Lan',born:1978,died:null,gen:5,chi:'I',parentCode:'N010',job:'Dược sĩ',home:'Hà Nội',spouse:'Đỗ Văn Nam (1975– )',children:'Nguyễn Thị Cúc',note:'Dược sĩ BV K.',burial:'',gender:'f'},
-  {code:'N019',name:'Nguyễn Thị Nga',born:1982,died:null,gen:5,chi:'II',parentCode:'N011',job:'Giáo viên',home:'Hà Nội',spouse:'Trịnh Văn Hải (1980– )',children:'2 con',note:'THPT Chu Văn An.',burial:'',gender:'f'},
-  {code:'N020',name:'Nguyễn Thị Hạnh',born:1988,died:null,gen:5,chi:'III',parentCode:'N012',job:'Họa sĩ, giảng viên mỹ thuật',home:'Đà Nẵng',spouse:'Lê Minh Tú (1985– )',children:'1 con',note:'Triển lãm quốc tế.',burial:'',gender:'f'},
-  {code:'N021',name:'Nguyễn Văn An',born:2005,died:null,gen:6,chi:'I',parentCode:'N014',job:'Học sinh',home:'Hà Nội',spouse:'',children:'',note:'Giỏi Toán và Văn.',burial:'',gender:'m'},
-  {code:'N022',name:'Nguyễn Văn Khoa',born:2006,died:null,gen:6,chi:'II',parentCode:'N015',job:'Học sinh',home:'Hà Nội',spouse:'',children:'',note:'Giỏi Tin học.',burial:'',gender:'m'},
-  {code:'N023',name:'Nguyễn Văn Long',born:2015,died:null,gen:6,chi:'III',parentCode:'N016',job:'Học sinh',home:'Đà Nẵng',spouse:'',children:'',note:'',burial:'',gender:'m'},
-  {code:'N024',name:'Nguyễn Gia Bảo',born:2020,died:null,gen:6,chi:'IV',parentCode:'N017',job:'Trẻ nhỏ',home:'TP. HCM',spouse:'',children:'',note:'',burial:'',gender:'m'},
-  {code:'N025',name:'Nguyễn Thị Bảo',born:2025,died:null,gen:7,chi:'I',parentCode:'N021',job:'Trẻ sơ sinh',home:'Hà Nội',spouse:'',children:'',note:'Đời VII Chi I.',burial:'',gender:'f'},
-  {code:'N026',name:'Nguyễn Thị Diễm',born:2022,died:null,gen:7,chi:'III',parentCode:'N016',job:'Trẻ nhỏ',home:'Đà Nẵng',spouse:'',children:'',note:'',burial:'',gender:'f'},
+  {code:'V001',name:'Vũ Văn Đầu',born:null,died:null,gen:1,chi:'',parentCode:'',job:'Thủy tổ',home:'Ninh Bình',spouse:'Bùi thị Thám',children:'',note:'Thủy tổ dòng họ Vũ Gốc Mạc tại Ninh Bình. Bậc tiên tổ khai canh lập nghiệp, gây dựng nền móng cho các thế hệ con cháu.',burial:'',gender:'m'},
 ];
 const DE=[
-  {id:'E001',year:1870,text:'Cụ tổ Nguyễn Văn Thành chào đời tại làng Lộc Thọ, Hưng Nguyên, Nghệ An.',tag:'birth',major:true},
-  {id:'E002',year:1920,text:'Cụ tổ hoàn thành bộ gia phả đầu tiên bằng chữ Hán.',tag:'milestone',major:true},
-  {id:'E003',year:1930,text:'Nhà thờ họ tại Nghệ An được xây dựng.',tag:'event',major:true},
-  {id:'E004',year:1942,text:'Cụ tổ Nguyễn Văn Thành qua đời, hưởng thọ 72 tuổi.',tag:'event',major:true},
-  {id:'E005',year:1945,text:'Nguyễn Văn Bình tham gia kháng chiến Cách mạng tháng Tám.',tag:'event',major:false},
-  {id:'E006',year:1954,text:'Chi I và Chi II di cư ra Hà Nội sau Hiệp định Genève.',tag:'event',major:true},
-  {id:'E007',year:1975,text:'Chi IV di cư vào TP. Hồ Chí Minh sau thống nhất đất nước.',tag:'event',major:true},
-  {id:'E008',year:1985,text:'Nhà thờ họ tại Nghệ An được đại tu toàn bộ.',tag:'milestone',major:false},
-  {id:'E009',year:1990,text:'Lần đầu tổ chức họp họ toàn thể với hơn 80 thành viên.',tag:'milestone',major:true},
-  {id:'E010',year:1992,text:'Thành lập Quỹ Khuyến Học họ Nguyễn.',tag:'milestone',major:false},
-  {id:'E011',year:2000,text:'Gia phả được số hóa lần đầu. Tổng cộng 98 thành viên.',tag:'milestone',major:true},
-  {id:'E012',year:2010,text:'Khu mộ tổ được trùng tu toàn bộ.',tag:'event',major:false},
-  {id:'E013',year:2020,text:'Họp họ toàn quốc lần thứ 5, kết hợp trực tuyến.',tag:'milestone',major:true},
-  {id:'E014',year:2024,text:'Gia phả số hóa thành website với 156 thành viên qua 7 đời.',tag:'milestone',major:true},
+  {id:'E001',year:1800,text:'Thủy tổ Vũ Văn Đầu lập nghiệp tại Ninh Bình, khởi nguồn dòng họ Vũ Gốc Mạc.',tag:'milestone',major:true},
+  {id:'E002',year:1900,text:'Nhà thờ họ Vũ được xây dựng tại quê hương Ninh Bình.',tag:'event',major:true},
+  {id:'E003',year:1945,text:'Các thành viên dòng họ tham gia kháng chiến chống Pháp.',tag:'event',major:false},
+  {id:'E004',year:1975,text:'Đất nước thống nhất, nhiều thành viên dòng họ sinh sống và làm việc khắp nơi.',tag:'event',major:true},
+  {id:'E005',year:2024,text:'Gia phả dòng họ Vũ Gốc Mạc được số hóa thành website.',tag:'milestone',major:true},
 ];
-function loadData(){try{const s=localStorage.getItem(SK);if(s)return JSON.parse(s);}catch(e){}return{members:JSON.parse(JSON.stringify(DM)),events:JSON.parse(JSON.stringify(DE)),info:JSON.parse(JSON.stringify(DF_INFO))};}
-function saveData(){try{localStorage.setItem(SK,JSON.stringify({members,events,info}));}catch(e){}}
-function resetData(){if(confirm('Reset về dữ liệu mặc định? Mọi chỉnh sửa sẽ mất!')){localStorage.removeItem(SK);location.reload();}}
-let {members,events,info}=loadData();
-if(!info) info=JSON.parse(JSON.stringify(DF_INFO));
+// ================================================================
+//  FIREBASE SETUP
+// ================================================================
+const firebaseConfig={
+  apiKey:"AIzaSyC1Hf9tH7fxq1vcyWet2kdsnvtYaQdcBwk",
+  authDomain:"giapha-a8e90.firebaseapp.com",
+  databaseURL:"https://giapha-a8e90-default-rtdb.firebaseio.com",
+  projectId:"giapha-a8e90",
+  storageBucket:"giapha-a8e90.firebasestorage.app",
+  messagingSenderId:"23633103374",
+  appId:"1:23633103374:web:7bae3e83d06c5455950a5f"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+const DB_PATH='giapha';
+
+// Trạng thái đồng bộ
+let fbConnected=false;
+let members=JSON.parse(JSON.stringify(DM));
+let events=JSON.parse(JSON.stringify(DE));
+let info=JSON.parse(JSON.stringify(DF_INFO));
+
+// Hiển thị trạng thái kết nối
+function setStatus(st){
+  const el=document.getElementById('fb-status');
+  if(!el)return;
+  if(st==='online'){el.textContent='🟢 Đồng bộ Firebase';el.style.color='#2a6b2a';}
+  else if(st==='offline'){el.textContent='🔴 Mất kết nối';el.style.color='#8b1a1a';}
+  else{el.textContent='🟡 Đang kết nối...';el.style.color='#7a5000';}
+}
+
+// Lưu lên Firebase
+function saveData(){
+  db.ref(DB_PATH).set({members,events,info})
+    .then(()=>setStatus('online'))
+    .catch(()=>setStatus('offline'));
+}
+
+// Reset về mặc định
+function resetData(){
+  if(!confirm('Reset về dữ liệu mặc định? Mọi chỉnh sửa sẽ mất!'))return;
+  members=JSON.parse(JSON.stringify(DM));
+  events=JSON.parse(JSON.stringify(DE));
+  info=JSON.parse(JSON.stringify(DF_INFO));
+  saveData();refreshAll();
+}
+
+// Lắng nghe thay đổi realtime từ Firebase
+function initFirebase(){
+  setStatus('connecting');
+  db.ref(DB_PATH).on('value',snap=>{
+    const d=snap.val();
+    if(d){
+      members=d.members||JSON.parse(JSON.stringify(DM));
+      events=d.events||JSON.parse(JSON.stringify(DE));
+      info=d.info||JSON.parse(JSON.stringify(DF_INFO));
+    } else {
+      // Lần đầu chưa có data — ghi dữ liệu mặc định lên Firebase
+      saveData();
+    }
+    fbConnected=true;
+    setStatus('online');
+    refreshAll();
+  },err=>{
+    setStatus('offline');
+    console.error('Firebase error:',err);
+    refreshAll(); // vẫn hiển thị với data local
+  });
+
+  // Theo dõi trạng thái mạng
+  db.ref('.info/connected').on('value',snap=>{
+    setStatus(snap.val()?'online':'offline');
+  });
+}
 
 // ================================================================
 //  HELPERS
@@ -1299,11 +1336,12 @@ function refreshAll(){
 }
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-refreshAll();
+initFirebase(); // khởi động Firebase, sẽ tự gọi refreshAll() sau khi load xong
 </script>
 
 <div style="text-align:center;padding:8px 0 28px">
-  <span style="font-size:.7rem;color:rgba(201,151,42,.35);letter-spacing:1px">Dữ liệu lưu tự động · Nhấn ESC để đóng modal</span>
+  <span id="fb-status" style="font-size:.75rem;letter-spacing:.5px">🟡 Đang kết nối...</span>
+  <span style="font-size:.7rem;color:rgba(201,151,42,.35);margin-left:12px;letter-spacing:1px">· Nhấn ESC để đóng modal</span>
 </div>
 </body>
 </html>
